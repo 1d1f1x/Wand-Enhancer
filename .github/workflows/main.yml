@@ -1,0 +1,27 @@
+name: Build Exe
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.17.0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web-panel/pnpm-lock.yaml
+      - name: Build release
+        shell: pwsh
+        run: ./build.ps1 -Configuration Release
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wand-Enhancer-Build
+          path: |
+            **/*.exe
+            **/bin/Release/**
